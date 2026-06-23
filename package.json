@@ -1,0 +1,25 @@
+{
+  "name": "agent-handoff-packet-builder",
+  "version": "0.1.0",
+  "description": "Build compact handoff packets so one AI coding agent can resume another agent's work.",
+  "type": "module",
+  "bin": {
+    "agent-handoff-packet-builder": "./src/cli.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --test && node src/cli.js --goal \"demo handoff\" --diff examples/diff.patch --commands examples/commands.log"
+  },
+  "keywords": [
+    "ai-agents",
+    "handoff",
+    "developer-tools",
+    "git-diff",
+    "coding-agents",
+    "cli"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
+}

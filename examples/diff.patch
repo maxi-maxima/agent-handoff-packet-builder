@@ -1,0 +1,5 @@
+diff --git a/src/index.js b/src/index.js
+@@ -1,2 +1,4 @@
+ export function run() {
++  return "ok";
+ }
