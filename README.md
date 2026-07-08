@@ -61,6 +61,10 @@ The packet includes:
 - Notes
 - Suggested next actions
 
+## Reference Extraction
+
+Packets include a `references` array and Markdown section when notes or command lines mention GitHub issues and pull requests, including `#12`, `owner/repo#34`, `gh pr view 42`, and full GitHub issue/PR URLs. This makes handoffs easier to audit across agents and CI comments.
+
 ## Roadmap
 
 - Git status and untracked file capture

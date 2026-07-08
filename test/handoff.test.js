@@ -36,3 +36,15 @@ FAIL lint error
   assert.match(markdown, /npm run lint/);
   assert.match(markdown, /Parser is implemented/);
 });
+
+test("extracts issue and pull request references from notes and commands", () => {
+  const packet = buildHandoffPacket({
+    commandLog: "$ gh pr view 42\nchecks passed\n$ gh issue view https://github.com/example/repo/issues/7\nopen bug\n",
+    notes: "Fixes #12 and relates to https://github.com/example/repo/pull/34 plus owner/tool#56.",
+    now: "2026-06-23T20:00:00.000Z",
+  });
+
+  assert.deepEqual(packet.references, ["#12", "#42", "example/repo#7", "example/repo#34", "owner/tool#56"]);
+  assert.match(renderMarkdown(packet), /#42/);
+  assert.match(renderMarkdown(packet), /example\/repo#34/);
+});

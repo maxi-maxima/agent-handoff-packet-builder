@@ -1,7 +1,9 @@
 export function buildHandoffPacket(input) {
   const changedFiles = parseDiff(input.diff ?? "");
   const commands = parseCommandLog(input.commandLog ?? "");
-  const nextActions = inferNextActions(commands, input.notes ?? "");
+  const notes = input.notes ?? "";
+  const references = extractReferences(`${notes}\n${commands.map((command) => command.command).join("\n")}`);
+  const nextActions = inferNextActions(commands, notes);
 
   return {
     generatedAt: input.now ?? new Date().toISOString(),
@@ -9,7 +11,8 @@ export function buildHandoffPacket(input) {
     status: commands.some((command) => command.status === "fail") ? "needs-attention" : "ready-to-resume",
     changedFiles,
     commands,
-    notes: input.notes ?? "",
+    notes,
+    references,
     nextActions,
   };
 }
@@ -62,6 +65,23 @@ export function parseCommandLog(commandLog) {
   }));
 }
 
+export function extractReferences(text) {
+  const refs = new Set();
+  for (const match of text.matchAll(/https:\/\/github\.com\/([^\s/]+\/[^\s/]+)\/(?:issues|pull)\/(\d+)/gi)) {
+    refs.add(`${match[1]}#${match[2]}`);
+  }
+  for (const match of text.matchAll(/\b([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)#(\d+)\b/g)) {
+    refs.add(`${match[1]}#${match[2]}`);
+  }
+  for (const match of text.matchAll(/(?:^|\s)#(\d+)\b/g)) {
+    refs.add(`#${match[1]}`);
+  }
+  for (const match of text.matchAll(/\bgh\s+pr\s+view\s+(\d+)\b/g)) {
+    refs.add(`#${match[1]}`);
+  }
+  return [...refs].sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
+}
+
 function inferNextActions(commands, notes) {
   const actions = [];
   if (commands.some((command) => command.status === "fail")) {
@@ -107,6 +127,13 @@ export function renderMarkdown(packet) {
 
   if (packet.notes) {
     lines.push("", "## Notes", "", packet.notes);
+  }
+
+  if (packet.references.length > 0) {
+    lines.push("", "## References", "");
+    for (const reference of packet.references) {
+      lines.push(`- ${reference}`);
+    }
   }
 
   lines.push("", "## Next Actions", "");
