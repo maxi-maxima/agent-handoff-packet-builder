@@ -1,0 +1,4 @@
+$ npm test
+PASS 3 tests
+$ npm run lint
+FAIL lint error
